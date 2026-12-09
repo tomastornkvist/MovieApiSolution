@@ -1,12 +1,15 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using MovieApi.Endpoints;
+using MovieApi.Repositories;
 using MySqlConnector;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddHealthChecks()
-    .AddCheck("self", () => HealthCheckResult.Healthy());
+builder.Services.AddScoped<MovieRepository>();
 
-var app = builder.Build();
+builder.Services.AddHealthChecks().AddCheck("self", () => HealthCheckResult.Healthy());
+
+WebApplication app = builder.Build();
 
 app.MapHealthChecks("/health");
 
@@ -39,5 +42,7 @@ app.MapGet("/api/health/db", async (IConfiguration configuration, ILogger<Progra
         return Results.Problem(title: "Database unavailable", statusCode: 503);
     }
 });
+
+app.MapMovieEndpoints();
 
 app.Run();
