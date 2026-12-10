@@ -1,7 +1,8 @@
 namespace MovieApi.Repositories;
 
-using MovieApi.Models;
 using MySqlConnector;
+using MovieApi.Models;
+using MovieApi.DTOs;
 
 public class MovieRepository
 {
@@ -12,6 +13,10 @@ public class MovieRepository
         _connectionString = configuration.GetConnectionString("MovieDatabase")
         ?? throw new InvalidOperationException("Missing connection string.");
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    /// SELECT functions
+    ///
 
     private Movie ReadMovie(MySqlDataReader reader)
     {
@@ -57,5 +62,45 @@ public class MovieRepository
             return ReadMovie(reader);
 
         return null;
+    }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    /// INSERT function
+    ///
+
+    public async Task<Movie> CreateMovieAsync(CreateMovieDto data)
+    {
+        await using MySqlConnection connection = new(_connectionString);
+        await connection.OpenAsync();
+
+        await using MySqlCommand command = new(
+            "INSERT INTO movies (title, director, release_year) VALUES (@title, @director, @year)",
+            connection);
+        command.Parameters.AddWithValue("@title", data.Title);
+        command.Parameters.AddWithValue("@director", data.Director);
+        command.Parameters.AddWithValue("@year", data.ReleaseYear);
+
+        await command.ExecuteNonQueryAsync();
+
+        int id = checked((int)command.LastInsertedId);
+
+        return new Movie(id, data.Title, data.Director, data.ReleaseYear);
+    }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    /// DELETE function
+    ///
+
+    public async Task<bool> DeleteMovieAsync(int id)
+    {
+        await using MySqlConnection connection = new(_connectionString);
+        await connection.OpenAsync();
+
+        await using MySqlCommand command = new("DELETE FROM movies WHERE id = @id", connection);
+        command.Parameters.AddWithValue("@id", id);
+
+        int affectedRows = await command.ExecuteNonQueryAsync();
+
+        return affectedRows > 0;
     }
 }
