@@ -12,10 +12,9 @@ builder.Services.AddHealthChecks().AddCheck("self", () => HealthCheckResult.Heal
 WebApplication app = builder.Build();
 
 app.MapHealthChecks("/health");
+// app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 
 app.MapGet("/", () => "Welcome to Movie API!");
-
-// app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 
 app.MapGet("/api/health/db", async (IConfiguration configuration, ILogger<Program> logger) =>
 {
