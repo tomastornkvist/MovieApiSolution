@@ -54,7 +54,7 @@ public static class MovieEndpoints
         /// POST endpoint
         ///
 
-        movieEndpoints.MapPost("", async (CreateMovieDto data, MovieRepository repository) =>
+        movieEndpoints.MapPost("", async (MovieDto data, MovieRepository repository) =>
         {
             if (string.IsNullOrWhiteSpace(data.Title) ||
                 string.IsNullOrWhiteSpace(data.Director) ||
@@ -102,6 +102,86 @@ public static class MovieEndpoints
             }
 
             return Results.NoContent();
+        });
+
+        //////////////////////////////////////////////////////////////////////////////////
+        /// PUT endpoint
+        ///
+
+        movieEndpoints.MapPut("/{Id}", async (string Id, MovieDto data, MovieRepository repository) =>
+        {
+            if (!int.TryParse(Id, out int id))
+            {
+                return Results.BadRequest(new
+                {
+                    message = $"{Id}: Invalid data for ID. It must be a number."
+                });
+            }
+
+            if (id <= 0)
+            {
+                return Results.BadRequest(new
+                {
+                    message = "ID must be greater than 0."
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(data.Title) ||
+                string.IsNullOrWhiteSpace(data.Director) ||
+                data.ReleaseYear < 1888)
+            {
+                return Results.BadRequest(new
+                {
+                    message = "Invalid movie data"
+                });
+            }
+
+            Movie? movie = await repository.UpdateMovieAsync(id, data);
+
+            if (movie is null)
+                return Results.NotFound();
+
+            return Results.Ok(movie);
+        });
+
+        //////////////////////////////////////////////////////////////////////////////////
+        /// PATCH endpoint
+        ///
+
+        movieEndpoints.MapPatch("/{Id}", async (string Id, PatchMovieDto data, MovieRepository repository) =>
+        {
+            if (!int.TryParse(Id, out int id))
+            {
+                return Results.BadRequest(new
+                {
+                    message = $"{Id}: Invalid data for ID. It must be a number."
+                });
+            }
+
+            if (id <= 0)
+            {
+                return Results.BadRequest(new
+                {
+                    message = "ID must be greater than 0."
+                });
+            }
+
+            if ((data.Title is not null && string.IsNullOrWhiteSpace(data.Title)) ||
+                (data.Director is not null && string.IsNullOrWhiteSpace(data.Director)) ||
+                (data.ReleaseYear is not null && data.ReleaseYear < 1888))
+            {
+                return Results.BadRequest(new
+                {
+                    message = "Invalid movie data"
+                });
+            }
+
+            Movie? movie = await repository.PatchMovieAsync(id, data);
+
+            if (movie is null)
+                return Results.NotFound();
+
+            return Results.Ok(movie);
         });
     }
 }
