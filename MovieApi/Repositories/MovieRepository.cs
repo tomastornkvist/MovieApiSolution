@@ -11,7 +11,7 @@ public class MovieRepository
     public MovieRepository(IConfiguration configuration)
     {
         _connectionString = configuration.GetConnectionString("MovieDatabase")
-        ?? throw new InvalidOperationException("Missing connection string.");
+            ?? throw new InvalidOperationException("Missing connection string.");
     }
 
     //////////////////////////////////////////////////////////////////////////////////
