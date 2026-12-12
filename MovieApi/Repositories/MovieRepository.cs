@@ -4,7 +4,7 @@ using MySqlConnector;
 using MovieApi.Models;
 using MovieApi.DTOs;
 
-public class MovieRepository
+public class MovieRepository : IMovieRepository
 {
     private readonly string _connectionString;
 
@@ -70,7 +70,7 @@ public class MovieRepository
     /// INSERT function
     ///
 
-    public async Task<Movie> CreateMovieAsync(MovieDto data)
+    public async Task<Movie> CreateMovieAsync(CreateMovieDto data)
     {
         await using MySqlConnection connection = new(_connectionString);
         await connection.OpenAsync();
@@ -112,7 +112,7 @@ public class MovieRepository
     /// UPDATE functions
     ///
 
-    public async Task<Movie?> UpdateMovieAsync(int id, MovieDto data)
+    public async Task<Movie?> UpdateMovieAsync(int id, UpdateMovieDto data)
     {
         await using (MySqlConnection connection = new(_connectionString))
         {

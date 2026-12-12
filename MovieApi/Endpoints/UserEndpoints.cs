@@ -12,50 +12,35 @@ public static class UserEndpoints
     {
         var userEndpoints = app.MapGroup("/api/users");
 
-        //////////////////////////////////////////////////////////////////////////////////
-        /// POST function
-        ///
+        userEndpoints.MapPost("", CreateUserAsync);
+    }
 
-        userEndpoints.MapPost("", async (
-            CreateUserDto data,
-            UserRepository repository,
-            IPasswordHasher<User> passwordHasher) =>
+    //////////////////////////////////////////////////////////////////////////////////
+    /// POST function
+    ///
+
+    public static async Task<IResult> CreateUserAsync(CreateUserDto data, UserRepository repository, IPasswordHasher<User> passwordHasher)
+    {
+        if (string.IsNullOrWhiteSpace(data.Username) || data.Username.Length < 3 || data.Username.Length > 50 ||
+            string.IsNullOrWhiteSpace(data.Password) || data.Password.Length < 10 || data.Password.Length > 128)
         {
-            if (string.IsNullOrWhiteSpace(data.Username) ||
-                data.Username.Length < 3 ||
-                data.Username.Length > 50 ||
-                string.IsNullOrWhiteSpace(data.Password) ||
-                data.Password.Length < 10 ||
-                data.Password.Length > 128)
-            {
-                return Results.BadRequest(new
-                {
-                    message = "Invalid registration data."
-                });
-            }
+            return Results.BadRequest(new { message = "Invalid registration data." });
+        }
 
-            string username = data.Username.Trim();
+        string username = data.Username.Trim();
 
-            // First parameter is temporary user object for hashing.
-            string passwordHash = passwordHasher.HashPassword(new(0, username, ""), data.Password);
+        // First parameter is temporary user object for hashing.
+        string passwordHash = passwordHasher.HashPassword(new(0, username, ""), data.Password);
 
-            try
-            {
-                User user = await repository.CreateUserAsync(username, passwordHash);
-                return Results.Created(
-                    $"/api/users/{user.Id}",
-                    new UserResponseDto(user.Id, user.UserName));
-                // return Results.Json(
-                //     new UserResponseDto(user.Id, user.UserName),
-                //     statusCode: StatusCodes.Status201Created);
-            }
-            catch (MySqlException e) when (e.Number == 1062)
-            {
-                return Results.Conflict(new
-                {
-                    message = "Username is already taken."
-                });
-            }
-        });
+        try
+        {
+            User user = await repository.CreateUserAsync(username, passwordHash);
+            return Results.Created($"/api/users/{user.Id}", new UserResponseDto(user.Id, user.UserName));
+            // return Results.Json(new UserResponseDto(user.Id, user.UserName), statusCode: StatusCodes.Status201Created);
+        }
+        catch (MySqlException e) when (e.Number == 1062)
+        {
+            return Results.Conflict(new { message = "Username is already taken." });
+        }
     }
 }

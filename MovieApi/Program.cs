@@ -6,7 +6,7 @@ using MovieApi.Models;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddScoped<MovieRepository>();
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<UserRepository>();
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
