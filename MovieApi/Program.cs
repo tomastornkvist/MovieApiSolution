@@ -2,7 +2,6 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using MovieApi.Endpoints;
 using MovieApi.Repositories;
-using MySqlConnector;
 using MovieApi.Models;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
@@ -14,39 +13,30 @@ builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 builder.Services.AddHealthChecks().AddCheck("self", () => HealthCheckResult.Healthy());
 
-WebApplication app = builder.Build();
+// Initiate session storage.
+builder.Services.AddDistributedMemoryCache();
 
-app.MapHealthChecks("/health");
-// app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
-
-app.MapGet("/", () => "Welcome to Movie API!");
-
-app.MapGet("/api/health/db", async (IConfiguration configuration, ILogger<Program> logger) =>
+// Register session management.
+builder.Services.AddSession(options =>
 {
-    string connectionString = configuration.GetConnectionString("MovieDatabase")
-    ?? throw new InvalidOperationException("Missing connection string.");
-
-    try
-    {
-        await using MySqlConnection connection = new(connectionString);
-        await connection.OpenAsync();
-
-        await using MySqlCommand command = new("SELECT 1", connection);
-        object? result = await command.ExecuteScalarAsync();
-
-        return Results.Ok(new
-        {
-            message = "Database connection successful",
-            result
-        });
-    }
-    catch (MySqlException e)
-    {
-        logger.LogError(e, "Database connection failed.");
-        return Results.Problem(title: "Database unavailable", statusCode: 503);
-    }
+    options.Cookie.Name = "MovieApi.Session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.IdleTimeout = TimeSpan.FromMinutes(20);
 });
 
+WebApplication app = builder.Build();
+
+// Activate session middleware, so endpoints can use session information.
+app.UseRouting();
+app.UseSession();
+
+app.MapHealthChecks("/health");
+
 app.MapMovieEndpoints();
+app.MapUserEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();
