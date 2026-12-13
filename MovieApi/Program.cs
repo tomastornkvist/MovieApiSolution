@@ -40,3 +40,5 @@ app.MapUserEndpoints();
 app.MapAuthEndpoints();
 
 app.Run();
+
+public partial class Program { }
