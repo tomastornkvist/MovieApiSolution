@@ -25,4 +25,31 @@ public class TestDatabase
             ["ConnectionStrings:MovieDatabase"] = ConnectionString
         }).Build();
     }
+
+    public async Task ResetAsync()
+    {
+        await using MySqlConnection connection = new(ConnectionString);
+        await connection.OpenAsync();
+
+        await using MySqlCommand moviesCommand = new("DELETE FROM movies", connection);
+        await moviesCommand.PrepareAsync();
+        await moviesCommand.ExecuteNonQueryAsync();
+
+        await using MySqlCommand usersCommand = new("DELETE FROM users", connection);
+        await usersCommand.PrepareAsync();
+        await usersCommand.ExecuteNonQueryAsync();
+    }
+
+    public async Task SeedMoviesAsync()
+    {
+        await using MySqlConnection connection = new(ConnectionString);
+        await connection.OpenAsync();
+
+        await using MySqlCommand command = new(
+            "INSERT INTO movies (id, title, director, release_year) " +
+            "VALUES (1, 'Interstellar', 'Christopher Nolan', 2014), " +
+            "       (2, 'The Matrix', 'The Wachowskis', 1999)", connection);
+        await command.PrepareAsync();
+        await command.ExecuteNonQueryAsync();
+    }
 }
