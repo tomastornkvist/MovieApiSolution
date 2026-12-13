@@ -63,7 +63,7 @@ public static class MovieEndpoints
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    /// DELETE endpoint
+    /// DELETE endpoint function
     ///
 
     public static async Task<IResult> DeleteMovieAsync(string Id, IMovieRepository repository)
@@ -81,7 +81,7 @@ public static class MovieEndpoints
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    /// PUT endpoint
+    /// PUT endpoint function
     ///
 
     public static async Task<IResult> UpdateMovieAsync(string Id, UpdateMovieDto data, IMovieRepository repository)
@@ -108,7 +108,7 @@ public static class MovieEndpoints
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    /// PATCH endpoint
+    /// PATCH endpoint function
     ///
 
     public static async Task<IResult> PatchMovieAsync(string Id, PatchMovieDto data, IMovieRepository repository)
