@@ -1,3 +1,12 @@
+DROP USER 'movie_test_user'@'%';
+
+CREATE USER 'movie_test_user'@'%'
+IDENTIFIED BY 'movie_test_password';
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON movie_api_test.*
+TO 'movie_test_user'@'%';
+
 CREATE DATABASE movie_api_test;
 USE movie_api_test;
 
